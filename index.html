@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#f4f5f7">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Zikirmatik</title>
+<style>
+  :root { color-scheme: light; --ink:#18212f; --muted:#687386; --accent:#315fc4; --good:#16834a; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100svh; background:#f4f5f7; color:var(--ink); font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; display:flex; justify-content:center; }
+  main { width:min(100%,520px); min-height:100svh; padding:28px 22px 30px; display:flex; flex-direction:column; align-items:center; }
+  h1 { font-size:27px; margin:12px 0 22px; letter-spacing:-.5px; }
+  .counter { width:min(74vw,310px); aspect-ratio:1; border:0; border-radius:50%; background:white; box-shadow:0 8px 28px #17243a14; color:var(--ink); font-size:clamp(64px,17vw,88px); font-weight:750; font-variant-numeric:tabular-nums; margin:20px 0 12px; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+  .counter.done { background:#dff3e7; color:var(--good); box-shadow:0 0 0 5px #16834a22; }
+  .status { min-height:30px; color:var(--muted); font-weight:600; margin:8px 0 20px; }
+  .status.done { color:var(--good); }
+  .controls { display:flex; align-items:center; justify-content:center; gap:30px; margin:12px 0 25px; }
+  button { font:inherit; cursor:pointer; touch-action:manipulation; }
+  .small { border:0; background:white; border-radius:18px; min-width:58px; height:54px; font-size:28px; color:var(--accent); box-shadow:0 3px 12px #17243a10; }
+  .reset { color:#c34444; font-size:23px; }
+  .target-wrap { display:flex; align-items:center; gap:12px; margin-top:4px; color:var(--muted); font-weight:600; }
+  input[type=number] { width:132px; border:0; border-radius:14px; padding:12px 14px; background:white; color:var(--ink); font:650 19px system-ui,-apple-system,sans-serif; text-align:center; box-shadow:0 3px 12px #17243a10; }
+  input[type=number]:focus { outline:2px solid #315fc455; }
+  .progress { width:100%; height:8px; background:#e1e5eb; border-radius:9px; overflow:hidden; margin:24px 0 10px; }
+  .bar { height:100%; width:0%; background:var(--accent); transition:width .12s ease; }
+  .fraction { color:var(--muted); font-size:16px; font-variant-numeric:tabular-nums; }
+  .hint { color:#8791a1; font-size:12px; text-align:center; line-height:1.5; margin-top:auto; padding-top:24px; }
+  .vibtest { margin-top:22px; border:1px solid #d8dee8; background:transparent; border-radius:14px; padding:11px 16px; color:#45536a; font-size:14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Zikirmatik</h1>
+  <button class="counter" id="counter" aria-label="Sayacı artır">0</button>
+  <div class="status" id="status">Dokunarak say</div>
+  <div class="controls">
+    <button class="small reset" id="reset" aria-label="Sıfırla">↺</button>
+    <button class="small" id="minus" aria-label="Bir azalt">−</button>
+    <button class="small" id="plus" aria-label="Bir artır">+</button>
+  </div>
+  <div class="target-wrap">
+    <label for="target">Hedef</label>
+    <input id="target" type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="9999999" step="1" value="1100" aria-label="Hedef sayısı">
+  </div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="fraction" id="fraction">0 / 1100</div>
+  <button class="vibtest" id="vibtest">Titreşimi test et</button>
+  <div class="hint">Titreşim için sayfayı Samsung Internet veya Chrome'da aç.<br>Uygulama içi tarayıcılar titreşimi engelleyebilir.</div>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let count = Number(localStorage.getItem('zikirmatik-count') || 0);
+  let target = Number(localStorage.getItem('zikirmatik-target') || 1100);
+  if (!Number.isSafeInteger(target) || target < 1) target = 1100;
+  $('target').value = String(target);
+
+  function vibrate(pattern) {
+    try {
+      if (navigator.vibrate) return navigator.vibrate(pattern);
+    } catch (_) {}
+    return false;
+  }
+  function render() {
+    const done = count >= target;
+    $('counter').textContent = count.toLocaleString('tr-TR');
+    $('counter').classList.toggle('done', done);
+    $('status').textContent = done ? 'Hedefe ulaşıldı!' : 'Dokunarak say';
+    $('status').classList.toggle('done', done);
+    $('fraction').textContent = `${count.toLocaleString('tr-TR')} / ${target.toLocaleString('tr-TR')}`;
+    $('bar').style.width = `${Math.min(100, count / target * 100)}%`;
+    localStorage.setItem('zikirmatik-count', String(count));
+    localStorage.setItem('zikirmatik-target', String(target));
+  }
+  function increment() {
+    if (count >= target) return;
+    count++;
+    if (count === target) vibrate([90,55,180,60,260]);
+    else vibrate(25);
+    render();
+  }
+  $('counter').addEventListener('click', increment);
+  $('plus').addEventListener('click', increment);
+  $('minus').addEventListener('click', () => { if (count > 0) count--; render(); });
+  $('reset').addEventListener('click', () => { count = 0; render(); });
+  function saveTarget() {
+    const entered = Number($('target').value);
+    if (!Number.isSafeInteger(entered) || entered < 1 || entered > 9999999) {
+      $('target').value = String(target);
+      return;
+    }
+    target = entered;
+    render();
+  }
+  $('target').addEventListener('change', saveTarget);
+  $('target').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      saveTarget();
+      $('target').blur();
+    }
+  });
+  $('vibtest').addEventListener('click', () => {
+    const supported = vibrate([80,60,180]);
+    $('vibtest').textContent = supported ? 'Titreşim komutu gönderildi' : 'Tarayıcı titreşimi desteklemiyor';
+    setTimeout(() => $('vibtest').textContent = 'Titreşimi test et', 2200);
+  });
+  render();
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
