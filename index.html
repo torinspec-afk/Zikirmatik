@@ -28,6 +28,10 @@ h1{margin:8px 0 0;font-size:29px;line-height:1.2;letter-spacing:-.6px;font-weigh
 .control{width:76px;height:72px;border:1px solid #e8e0d5;border-radius:23px;background:var(--paper);color:var(--ink);font-size:34px;font-weight:500;box-shadow:0 5px 16px #292e3312;transition:transform .1s ease,background .1s ease}
 .control:active{transform:scale(.94);background:#eae4da}.control.reset{color:#ad5146;font-size:31px}
 .control.plus{background:var(--charcoal);color:#fffdf9;border-color:var(--charcoal);font-size:39px}.control.plus:active{background:#41484f}
+
+/* Yalnızca sayaç ve kontrol grubu birlikte 36px yukarı taşındı. */
+.counter,.controls{position:relative;top:-36px}
+
 @media(max-height:760px){main{padding-top:max(12px,env(safe-area-inset-top))}.top{padding-bottom:19px}.target-wrap{margin-top:16px;min-height:52px}.progress-area{margin-top:14px}.counter{width:min(70vw,310px);margin-top:4px;margin-bottom:14px}.control{width:68px;height:64px}}
 </style>
 </head>
