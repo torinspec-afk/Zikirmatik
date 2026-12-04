@@ -29,9 +29,8 @@ h1{margin:8px 0 0;font-size:29px;line-height:1.2;letter-spacing:-.6px;font-weigh
 .control:active{transform:scale(.94);background:#eae4da}.control.reset{color:#ad5146;font-size:31px}
 .control.plus{background:var(--charcoal);color:#fffdf9;border-color:var(--charcoal);font-size:39px}.control.plus:active{background:#41484f}
 
-/* Daire aşağı alındı; kontrol düğmelerinin konumu korunuyor. */
-.counter{position:relative;top:20px}
-.controls{position:relative;top:-36px}
+/* Yalnızca sayaç ve kontrol grubu birlikte 36px yukarı taşındı. */
+.counter,.controls{position:relative;top:-36px}
 
 @media(max-height:760px){main{padding-top:max(12px,env(safe-area-inset-top))}.top{padding-bottom:19px}.target-wrap{margin-top:16px;min-height:52px}.progress-area{margin-top:14px}.counter{width:min(70vw,310px);margin-top:4px;margin-bottom:14px}.control{width:68px;height:64px}}
 </style>
