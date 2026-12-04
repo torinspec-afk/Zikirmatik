@@ -1,412 +1,57 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#292e33">
-  <meta name="description" content="Sade ve kullanışlı zikirmatik">
-  <title>Zikirmatik</title>
-  <link rel="manifest" href="./manifest.webmanifest">
-  <style>
-    :root {
-      color-scheme: light;
-      --ink: #292e33;
-      --ink-soft: #41474c;
-      --cream: #f5f0e8;
-      --paper: #fffdf9;
-      --line: #d8d1c6;
-      --muted: #817b72;
-      --gold: #a97832;
-      --gold-soft: #f1e3c9;
-      --gold-pale: #f8f0e2;
-      --shadow: 0 12px 30px rgba(45, 42, 36, .10);
-    }
-
-    * { box-sizing: border-box; }
-
-    html, body {
-      margin: 0;
-      min-height: 100%;
-      background: var(--cream);
-      color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      min-height: 100svh;
-      display: flex;
-      justify-content: center;
-    }
-
-    .app {
-      width: 100%;
-      max-width: 520px;
-      min-height: 100svh;
-      display: flex;
-      flex-direction: column;
-      padding: 0 22px calc(16px + env(safe-area-inset-bottom));
-    }
-
-    .top {
-      margin: 0 -22px;
-      padding: calc(18px + env(safe-area-inset-top)) 22px 17px;
-      background: var(--ink);
-      color: #fffdf9;
-      text-align: center;
-      border-radius: 0 0 22px 22px;
-      box-shadow: 0 5px 16px rgba(25, 29, 32, .13);
-    }
-
-    .top h1 {
-      margin: 0;
-      font-size: 21px;
-      line-height: 1.2;
-      font-weight: 650;
-      letter-spacing: .3px;
-    }
-
-    .target-area {
-      display: flex;
-      justify-content: center;
-      margin-top: 22px;
-    }
-
-    .target-pill {
-      min-height: 48px;
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      padding: 7px 17px;
-      background: var(--paper);
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      box-shadow: 0 4px 12px rgba(45, 42, 36, .05);
-    }
-
-    .target-icon {
-      color: var(--gold);
-      font-size: 19px;
-      line-height: 1;
-    }
-
-    .target-label {
-      color: var(--muted);
-      font-size: 14px;
-      font-weight: 550;
-    }
-
-    #targetInput {
-      width: 76px;
-      padding: 3px 0;
-      border: 0;
-      outline: 0;
-      background: transparent;
-      color: var(--ink);
-      font: inherit;
-      font-size: 17px;
-      font-weight: 700;
-      text-align: center;
-      border-bottom: 1px solid #c9b99f;
-      border-radius: 0;
-    }
-
-    .progress-area {
-      margin-top: 21px;
-      padding: 0 3px;
-    }
-
-    .progress-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 12px;
-      margin-bottom: 10px;
-      font-size: 14px;
-    }
-
-    #fraction {
-      color: var(--ink-soft);
-      font-weight: 650;
-      font-variant-numeric: tabular-nums;
-    }
-
-    #percent {
-      color: var(--gold);
-      font-weight: 750;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      overflow: hidden;
-      background: #e3ddd3;
-      border-radius: 999px;
-    }
-
-    #progressFill {
-      width: 0%;
-      height: 100%;
-      background: var(--gold);
-      border-radius: inherit;
-      transition: width .22s ease;
-    }
-
-    #completion {
-      min-height: 22px;
-      margin-top: 9px;
-      color: var(--gold);
-      font-size: 13px;
-      font-weight: 650;
-      text-align: center;
-    }
-
-    .counter-area {
-      display: flex;
-      justify-content: center;
-      margin-top: clamp(19px, 3.2vh, 30px);
-      margin-bottom: 0;
-    }
-
-    .counter-ring {
-      width: min(78vw, 350px);
-      aspect-ratio: 1;
-      padding: 10px;
-      border: 2px solid #c9c2b7;
-      border-radius: 50%;
-      background: rgba(255, 253, 249, .36);
-      box-shadow: 0 8px 24px rgba(45, 42, 36, .07);
-    }
-
-    #countButton {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      gap: 8px;
-      border: 1px solid #e8e1d7;
-      border-radius: 50%;
-      background: var(--paper);
-      color: var(--ink);
-      box-shadow: inset 0 2px 5px rgba(45, 42, 36, .035), 0 4px 12px rgba(45, 42, 36, .045);
-      cursor: pointer;
-      user-select: none;
-      touch-action: manipulation;
-      transition: transform .11s ease, background .16s ease, box-shadow .16s ease;
-    }
-
-    #countButton:active {
-      transform: scale(.965);
-      background: #f0e9de;
-      box-shadow: inset 0 5px 12px rgba(45, 42, 36, .11);
-    }
-
-    #countNumber {
-      font-size: clamp(58px, 15vw, 76px);
-      line-height: 1;
-      font-weight: 650;
-      letter-spacing: -2px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .counter-caption {
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 550;
-      letter-spacing: .2px;
-    }
-
-    .is-complete .counter-ring {
-      border-color: #c49a5a;
-      background: var(--gold-pale);
-    }
-
-    .is-complete #countButton {
-      background: var(--gold-soft);
-      border-color: #e5cfaa;
-      color: #76501f;
-    }
-
-    .controls {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 14px;
-      margin-top: 18px;
-    }
-
-    .control-button {
-      width: 62px;
-      height: 54px;
-      border: 1px solid var(--line);
-      border-radius: 17px;
-      background: var(--paper);
-      color: var(--ink);
-      font-size: 25px;
-      font-weight: 500;
-      box-shadow: 0 4px 12px rgba(45, 42, 36, .055);
-      cursor: pointer;
-      touch-action: manipulation;
-      transition: transform .1s ease, background .1s ease;
-    }
-
-    .control-button:active {
-      transform: scale(.95);
-      background: #eee7dc;
-    }
-
-    .control-button.reset {
-      width: 58px;
-      font-size: 19px;
-      color: #6f6960;
-    }
-
-    @media (max-height: 760px) {
-      .target-area { margin-top: 16px; }
-      .progress-area { margin-top: 15px; }
-      .counter-area { margin-top: 15px; }
-      .counter-ring { width: min(72vw, 305px); padding: 8px; }
-      .controls { margin-top: 13px; }
-      .control-button { height: 49px; }
-    }
-
-    @media (min-width: 600px) {
-      .counter-ring { width: 330px; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#292e33">
+<title>Zikirmatik</title>
+<style>
+:root{color-scheme:light;--ink:#292f34;--muted:#747b82;--charcoal:#292e33;--cream:#f5f0e8;--paper:#fffdf9;--gold:#b78332;--gold-dark:#8b5e1e;--track:#d9d7d3}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{min-height:100svh;background:linear-gradient(180deg,#eeeae4 0%,#f7f4ef 100%);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;display:flex;justify-content:center;overscroll-behavior:none}
+button,input{font:inherit}button{cursor:pointer;touch-action:manipulation}
+main{width:min(100%,520px);min-height:100svh;padding:max(18px,env(safe-area-inset-top)) 24px max(22px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center}
+.top{width:calc(100% + 48px);margin:calc(max(18px,env(safe-area-inset-top))*-1) -24px 0;padding:max(30px,calc(env(safe-area-inset-top) + 18px)) 24px 26px;background:var(--charcoal);color:#fffdf9;border-radius:0 0 34px 34px;box-shadow:0 12px 28px #252a3020;display:flex;justify-content:center;align-items:center}
+h1{margin:8px 0 0;font-size:29px;line-height:1.2;letter-spacing:-.6px;font-weight:750}
+.target-wrap{margin-top:22px;min-height:58px;width:min(100%,330px);display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 22px;background:var(--paper);border:1px solid #e8e0d5;border-radius:999px;box-shadow:0 5px 16px #292e3310}
+.target-icon{color:var(--gold-dark);font-size:23px;line-height:1}.target-label{font-size:18px;font-weight:650;white-space:nowrap}
+#target{width:92px;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);text-align:left;font-size:21px;font-weight:750;font-variant-numeric:tabular-nums;padding:3px 0}
+#target:focus{border-bottom:2px solid var(--gold)}.target-hint{color:var(--muted);font-size:11px;margin-top:5px;min-height:14px}
+.progress-area{width:100%;margin-top:20px}.progress-meta{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}.percent{font-size:20px}
+.progress{width:100%;height:11px;margin-top:10px;background:var(--track);border-radius:99px;overflow:hidden}.bar{height:100%;width:0%;background:var(--charcoal);border-radius:inherit;transition:width .18s ease,background .18s ease}
+.completion{min-height:27px;margin-top:8px;text-align:center;font-size:15px;font-weight:700;color:transparent;transition:color .18s ease}.completion.done{color:var(--gold-dark)}
+.counter{width:min(78vw,360px);aspect-ratio:1;flex:0 0 auto;margin:clamp(8px,2.2vh,22px) 0 clamp(20px,3.5vh,34px);border:7px solid #d5d2cd;border-radius:50%;background:radial-gradient(circle at 42% 34%,#fffefa 0%,var(--cream) 100%);box-shadow:0 12px 28px #292e331c,inset 0 0 0 3px #ffffffb8;color:var(--ink);font-size:clamp(76px,20vw,112px);line-height:1;font-weight:800;letter-spacing:-3px;font-variant-numeric:tabular-nums;display:grid;place-items:center;-webkit-tap-highlight-color:transparent;user-select:none;transition:transform .11s ease,background .14s ease,border-color .14s ease,box-shadow .14s ease}
+.counter:active{transform:scale(.965);background:#e8e1d7;box-shadow:0 5px 14px #292e3322,inset 0 0 0 5px #ffffffb8}
+.counter.done{border-color:#c69a57;background:radial-gradient(circle at 42% 34%,#fff2d9 0%,#ead3ad 100%);color:var(--gold-dark);box-shadow:0 0 0 4px #b7833220,0 12px 28px #292e331c,inset 0 0 0 3px #fff8e9}
+.counter.done:active{background:#e5c99d}
+.controls{width:min(100%,340px);display:flex;align-items:center;justify-content:space-between;gap:22px;margin-top:auto;padding-top:4px}
+.control{width:76px;height:72px;border:1px solid #e8e0d5;border-radius:23px;background:var(--paper);color:var(--ink);font-size:34px;font-weight:500;box-shadow:0 5px 16px #292e3312;transition:transform .1s ease,background .1s ease}
+.control:active{transform:scale(.94);background:#eae4da}.control.reset{color:#ad5146;font-size:31px}
+.control.plus{background:var(--charcoal);color:#fffdf9;border-color:var(--charcoal);font-size:39px}.control.plus:active{background:#41484f}
+@media(max-height:760px){main{padding-top:max(12px,env(safe-area-inset-top))}.top{padding-bottom:19px}.target-wrap{margin-top:16px;min-height:52px}.progress-area{margin-top:14px}.counter{width:min(70vw,310px);margin-top:4px;margin-bottom:14px}.control{width:68px;height:64px}}
+</style>
 </head>
 <body>
-  <main class="app" id="app">
-    <header class="top">
-      <h1>Zikirmatik</h1>
-    </header>
-
-    <section class="target-area" aria-label="Zikir hedefi">
-      <div class="target-pill">
-        <span class="target-icon" aria-hidden="true">◎</span>
-        <span class="target-label">Hedef</span>
-        <input id="targetInput" type="number" inputmode="numeric" min="1" max="999999" value="1100" aria-label="Hedef sayısı">
-      </div>
-    </section>
-
-    <section class="progress-area" aria-label="İlerleme">
-      <div class="progress-top">
-        <span id="fraction">0 / 1100</span>
-        <span id="percent">%0</span>
-      </div>
-      <div class="progress-track" role="progressbar" aria-label="Hedef ilerlemesi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack">
-        <div id="progressFill"></div>
-      </div>
-      <div id="completion" aria-live="polite"></div>
-    </section>
-
-    <section class="counter-area">
-      <div class="counter-ring">
-        <button id="countButton" type="button" aria-label="Sayacı artır">
-          <span id="countNumber">0</span>
-          <span class="counter-caption">Zikir sayısı</span>
-        </button>
-      </div>
-    </section>
-
-    <nav class="controls" aria-label="Sayaç kontrolleri">
-      <button class="control-button reset" id="resetButton" type="button" aria-label="Sıfırla" title="Sıfırla">↻</button>
-      <button class="control-button" id="minusButton" type="button" aria-label="Bir azalt">−</button>
-      <button class="control-button" id="plusButton" type="button" aria-label="Bir artır">+</button>
-    </nav>
-  </main>
-
-  <script>
-    (() => {
-      const countKey = "zikirmatik-count";
-      const targetKey = "zikirmatik-target";
-
-      const app = document.getElementById("app");
-      const countButton = document.getElementById("countButton");
-      const countNumber = document.getElementById("countNumber");
-      const targetInput = document.getElementById("targetInput");
-      const fraction = document.getElementById("fraction");
-      const percent = document.getElementById("percent");
-      const progressFill = document.getElementById("progressFill");
-      const progressTrack = document.getElementById("progressTrack");
-      const completion = document.getElementById("completion");
-
-      let count = Math.max(0, parseInt(localStorage.getItem(countKey) || "0", 10) || 0);
-      let target = Math.max(1, parseInt(localStorage.getItem(targetKey) || "1100", 10) || 1100);
-      targetInput.value = target;
-
-      function vibrate(pattern) {
-        try {
-          if ("vibrate" in navigator) navigator.vibrate(pattern);
-        } catch (_) {}
-      }
-
-      function save() {
-        localStorage.setItem(countKey, String(count));
-        localStorage.setItem(targetKey, String(target));
-      }
-
-      function render() {
-        const ratio = Math.min(count / target, 1);
-        const pct = Math.floor(ratio * 100);
-
-        countNumber.textContent = count.toLocaleString("tr-TR");
-        fraction.textContent = `${count.toLocaleString("tr-TR")} / ${target.toLocaleString("tr-TR")}`;
-        percent.textContent = `%${pct}`;
-        progressFill.style.width = `${pct}%`;
-        progressTrack.setAttribute("aria-valuenow", String(pct));
-
-        const done = count >= target;
-        app.classList.toggle("is-complete", done);
-        completion.textContent = done ? "Hedefe ulaşıldı!" : "";
-        save();
-      }
-
-      function increase() {
-        count += 1;
-        render();
-        vibrate(count === target ? [90, 55, 180, 60, 260] : 25);
-      }
-
-      countButton.addEventListener("click", increase);
-      document.getElementById("plusButton").addEventListener("click", increase);
-
-      document.getElementById("minusButton").addEventListener("click", () => {
-        count = Math.max(0, count - 1);
-        render();
-        vibrate(15);
-      });
-
-      document.getElementById("resetButton").addEventListener("click", () => {
-        count = 0;
-        render();
-        vibrate([35, 30, 35]);
-      });
-
-      targetInput.addEventListener("change", () => {
-        const entered = parseInt(targetInput.value, 10);
-        target = Number.isFinite(entered) && entered > 0 ? Math.min(entered, 999999) : 1;
-        targetInput.value = target;
-        render();
-      });
-
-      targetInput.addEventListener("keydown", (event) => {
-        if (event.key === "Enter") {
-          targetInput.blur();
-        }
-      });
-
-      render();
-
-      if ("serviceWorker" in navigator) {
-        window.addEventListener("load", () => {
-          navigator.serviceWorker.register("./sw.js").catch(() => {});
-        });
-      }
-    })();
-  </script>
+<main>
+<header class="top"><h1>Zikirmatik</h1></header>
+<div class="target-wrap" aria-label="Hedef sayısı"><span class="target-icon" aria-hidden="true">◎</span><label class="target-label" for="target">Hedef:</label><input id="target" type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="9999999" step="1" value="100" aria-label="Hedef sayısı"></div>
+<div class="target-hint">Hedefi değiştirmek için sayıya dokun</div>
+<section class="progress-area" aria-live="polite">
+<div class="progress-meta"><span id="fraction">0 / 100</span><span class="percent" id="percent">%0</span></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="completion" id="completion"></div>
+</section>
+<button class="counter" id="counter" aria-label="Sayacı artır">0</button>
+<div class="controls"><button class="control reset" id="reset" aria-label="Sıfırla">↻</button><button class="control" id="minus" aria-label="Bir azalt">−</button><button class="control plus" id="plus" aria-label="Bir artır">+</button></div>
+</main>
+<script>
+(()=>{const $=id=>document.getElementById(id);let count=Number(localStorage.getItem('zikirmatik-count')||0);let target=Number(localStorage.getItem('zikirmatik-target')||100);if(!Number.isSafeInteger(count)||count<0)count=0;if(!Number.isSafeInteger(target)||target<1)target=100;$('target').value=String(target);
+function vibrate(pattern){try{if(navigator.vibrate)navigator.vibrate(pattern)}catch(_){}}
+function render(){const done=count>=target;const percent=Math.min(100,Math.floor(count/target*100));$('counter').textContent=count.toLocaleString('tr-TR');$('counter').classList.toggle('done',done);$('completion').classList.toggle('done',done);$('fraction').textContent=`${count.toLocaleString('tr-TR')} / ${target.toLocaleString('tr-TR')}`;$('percent').textContent=`%${percent}`;$('bar').style.width=`${percent}%`;$('bar').style.background=done?'var(--gold)':'var(--charcoal)';$('completion').textContent=done?'Hedefe ulaşıldı!':'';localStorage.setItem('zikirmatik-count',String(count));localStorage.setItem('zikirmatik-target',String(target))}
+function increment(){if(count>=target)return;count++;if(count===target)vibrate([90,55,180,60,260]);else vibrate(25);render()}
+$('counter').addEventListener('click',increment);$('plus').addEventListener('click',increment);$('minus').addEventListener('click',()=>{if(count>0)count--;render()});$('reset').addEventListener('click',()=>{count=0;render()});
+function saveTarget(){const entered=Number($('target').value);if(!Number.isSafeInteger(entered)||entered<1||entered>9999999){$('target').value=String(target);return}target=entered;render()}
+$('target').addEventListener('change',saveTarget);$('target').addEventListener('keydown',e=>{if(e.key==='Enter'){saveTarget();$('target').blur()}});render()})();
+</script>
 </body>
 </html>
